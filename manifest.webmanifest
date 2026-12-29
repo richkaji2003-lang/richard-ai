@@ -1,0 +1,11 @@
+{
+  "name": "RICHARD AI",
+  "short_name": "RICHARD AI",
+  "description": "Ton assistant personnel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#061225",
+  "theme_color": "#071326",
+  "icons": []
+}

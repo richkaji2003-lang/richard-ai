@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071326">
+<meta name="description" content="RICHARD AI, ton assistant personnel.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>RICHARD AI</title>
+<style>
+:root{color-scheme:dark;--bg:#061225;--panel:#0d1c33;--blue:#2878f0;--text:#f3f7ff;--muted:#91a5c2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102b50 0,#061225 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;padding:10px 2px 17px;border-bottom:1px solid #1b3150}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#398cff,#1450bd);display:grid;place-items:center;font-weight:900;font-size:25px;box-shadow:0 7px 24px #1765d455}
+.brand{font-weight:800;letter-spacing:1.2px;font-size:19px}.tag{font-size:10px;letter-spacing:1.5px;color:#8ebaff;margin-top:2px}
+.status{margin-left:auto;color:#65e2a7;font-size:11px}
+.intro{padding:22px 4px 14px}.intro h1{font-size:23px;margin:0 0 7px}.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.suggestions button{background:#102541;border:1px solid #24466f;color:#cfe2ff;border-radius:20px;padding:8px 11px;font-size:12px}
+#chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:8px 1px 15px}
+.bubble{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.45;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:#10213a;border:1px solid #1c3558;border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:linear-gradient(135deg,#1763cf,#2878f0);border-bottom-right-radius:5px}
+.sender{font-size:10px;font-weight:800;letter-spacing:1px;color:#8dbdff;margin-bottom:5px}
+.user .sender{color:#d8e9ff}
+.composer{display:flex;gap:8px;padding-top:11px;border-top:1px solid #1b3150}
+input{min-width:0;flex:1;border:1px solid #24466f;border-radius:15px;background:#0c1b30;color:white;padding:14px;font-size:15px;outline:none}
+input:focus{border-color:#438fff}
+#send{width:52px;border:0;border-radius:15px;background:linear-gradient(145deg,#398cff,#1450bd);color:white;font-size:22px;font-weight:bold}
+footer{text-align:center;color:#607895;font-size:10px;padding-top:9px}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div class="logo">R</div>
+ <div><div class="brand">RICHARD AI</div><div class="tag">YOUR PERSONAL ASSISTANT</div></div>
+ <div class="status">● PRÊT</div>
+</header>
+<section class="intro">
+ <h1>Bonjour ! 👋</h1>
+ <p>Je suis RICHARD AI, ton assistant personnel. Comment puis-je t'aider aujourd'hui ?</p>
+ <div class="suggestions">
+  <button data-prompt="Présente-toi">Qui es-tu ?</button>
+  <button data-prompt="Aide-moi à apprendre Python">Apprendre Python</button>
+  <button data-prompt="Que peux-tu faire ?">Tes capacités</button>
+ </div>
+</section>
+<section id="chat" aria-live="polite"></section>
+<form class="composer" id="form">
+ <input id="prompt" autocomplete="off" placeholder="Écris ton message..." aria-label="Ton message">
+ <button id="send" aria-label="Envoyer">➤</button>
+</form>
+<footer>RICHARD AI · Prototype mobile 1.0 · Réponses de démonstration</footer>
+</main>
+<script>
+const chat=document.querySelector('#chat'), input=document.querySelector('#prompt');
+let history=[];
+try{history=JSON.parse(localStorage.getItem('richard_ai_history')||'[]')}catch(e){history=[]}
+function addBubble(sender,text,kind,save=true){
+ const el=document.createElement('div');el.className='bubble '+kind;
+ const label=document.createElement('div');label.className='sender';label.textContent=sender;
+ const body=document.createElement('div');body.textContent=text;
+ el.append(label,body);chat.append(el);chat.scrollTop=chat.scrollHeight;
+ if(save){history.push({sender,text,kind});localStorage.setItem('richard_ai_history',JSON.stringify(history.slice(-80)))}
+}
+function reply(message){
+ const t=message.toLowerCase();
+ if(/bonjour|salut|bonsoir|hello/.test(t))return "Bonjour ! Ravi de te retrouver. Que souhaites-tu faire aujourd'hui ?";
+ if(/qui es-tu|présente-toi|ton nom/.test(t))return "Je suis RICHARD AI, ton assistant personnel en cours de création. Mon interface mobile fonctionne déjà, et nous ajouterons ensuite un véritable modèle d'intelligence artificielle.";
+ if(/python/.test(t))return "Python est un langage de programmation. Nous pouvons l'utiliser pour développer les fonctionnalités de RICHARD AI, étape par étape.";
+ if(/capacit|peux-tu faire|aide/.test(t))return "Dans ce prototype, je peux répondre à quelques commandes simples. Pour répondre librement à toutes sortes de questions, il faudra me connecter à un véritable modèle d'IA.";
+ if(/merci/.test(t))return "Avec plaisir ! Continuons à construire RICHARD AI.";
+ if(/heure|date/.test(t))return "La date de ton appareil est : "+new Date().toLocaleString('fr-FR')+".";
+ return "J'ai reçu ton message : « "+message+" ».\n\nJe suis encore un prototype : mes réponses sont prédéfinies. La prochaine étape sera de connecter un véritable modèle d'IA pour obtenir des réponses intelligentes.";
+}
+function send(text){
+ const value=(text||input.value).trim();if(!value)return;
+ addBubble('TOI',value,'user');input.value='';
+ setTimeout(()=>addBubble('RICHARD AI',reply(value),'bot'),250);
+}
+document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();send()});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
+history.forEach(m=>addBubble(m.sender,m.text,m.kind,false));
+if(!history.length)addBubble('RICHARD AI',"Bienvenue ! Je suis ton assistant. Envoie-moi un message pour tester cette première version.",'bot');
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
